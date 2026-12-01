@@ -585,6 +585,22 @@
         <p id="noRegistrationEvents" class="hidden text-sm text-clay font-semibold mt-2">No fun runs available for registration.</p>
       </div>
 
+      <div id="profileLookup" class="mb-7 rounded-2xl border border-ink/10 bg-white/45 p-4">
+        <label for="profileSearch" class="block text-sm font-bold mb-1.5">Already joined a fun run?</label>
+        <p class="text-xs text-ink/50 mb-3">Search your saved public profile by name and photo. Or continue below as a new runner.</p>
+        <input id="profileSearch" type="search" class="field" placeholder="Search runner name…" autocomplete="off" />
+        <div id="profileSearchResults" class="mt-3 space-y-2"></div>
+        <p id="profileSelectionStatus" class="hidden mt-3 text-xs font-semibold text-moss"></p>
+        <div id="selectedProfileCard" class="hidden mt-3 flex items-center gap-3 rounded-xl border border-moss/20 bg-moss/5 p-3">
+          <img id="selectedProfilePhoto" class="h-12 w-12 rounded-full object-cover" alt="" />
+          <div class="min-w-0 flex-1">
+            <p id="selectedProfileName" class="font-semibold text-sm truncate"></p>
+            <p id="selectedProfileAge" class="text-xs text-ink/50"></p>
+          </div>
+          <button type="button" id="clearProfileBtn" class="text-xs font-bold text-clay hover:underline">Change</button>
+        </div>
+      </div>
+
       <!-- Progress -->
       <div id="wizardHead" class="hidden">
         <div class="flex items-center justify-between">
@@ -784,7 +800,7 @@
 <!-- ================= APP SCRIPT ================= -->
 <script type="module">
 import { db } from './firebase-config.js';
-import { ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { ref, push, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -796,7 +812,9 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GOAL        = 500;
 let events = {};
 let registrations = {};
+let runnerProfiles = {};
 let selectedEventId = '';
+let selectedProfileId = '';
 let slideshowOffset = 0;
 let slideshowTimer = null;
 let activeEventKeys = '';
@@ -1051,7 +1069,11 @@ function renderEventChoices(){
   const hasEvents = active.length > 0;
   const successVisible = !$('#successPanel').classList.contains('hidden');
   $('#noRegistrationEvents').classList.toggle('hidden', hasEvents);
+  $('#profileLookup').classList.toggle('hidden', !hasEvents);
   $('#wizardHead').classList.toggle('hidden', !hasEvents);
+  if (selectedProfileId && profileAlreadyRegistered(selectedProfileId)){
+    clearRunnerProfile('This profile is already registered for this fun run.');
+  }
   if (!hasEvents){
     $('#successPanel').classList.add('hidden');
     form.classList.add('hidden');
@@ -1061,9 +1083,112 @@ function renderEventChoices(){
     form.querySelectorAll('input, select, button').forEach(input => { input.disabled = false; });
   }
   renderDistances();
+  renderProfileSearch();
   renderEventState();
   renderLiveCounts();
   renderRunnerSlideshow(true);
+}
+
+function profileImageUrl(profile){
+  const photo = typeof profile.profilePhoto === 'string' &&
+    /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(profile.profilePhoto)
+    ? profile.profilePhoto : '';
+  if (photo) return photo;
+  const initial = (profile.name || '?').trim().slice(0, 1).toUpperCase();
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#2f5b45"/><text x="50%" y="55%" text-anchor="middle" font-family="sans-serif" font-size="54" fill="#fbf6ec">${initial}</text></svg>`
+  )}`;
+}
+
+function profileAlreadyRegistered(profileId){
+  return Object.values(registrations).some(registration =>
+    registration.eventId === selectedEventId && registration.profileId === profileId
+  );
+}
+
+function renderProfileSearch(){
+  const query = $('#profileSearch').value.trim().toLowerCase();
+  const wrap = $('#profileSearchResults');
+  wrap.innerHTML = '';
+  if (query.length < 2) return;
+
+  const matches = Object.entries(runnerProfiles)
+    .filter(([, profile]) => profile && (profile.name || '').toLowerCase().includes(query))
+    .sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''))
+    .slice(0, 8);
+
+  if (!matches.length){
+    const empty = document.createElement('p');
+    empty.className = 'text-xs text-ink/45';
+    empty.textContent = 'No saved profile found. Continue below as a new runner.';
+    wrap.appendChild(empty);
+    return;
+  }
+
+  matches.forEach(([id, profile]) => {
+    const taken = profileAlreadyRegistered(id);
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-3 rounded-xl border border-ink/10 bg-white/70 p-3';
+    const photo = document.createElement('img');
+    photo.className = 'h-11 w-11 rounded-full object-cover';
+    photo.alt = '';
+    photo.src = profileImageUrl(profile);
+    const details = document.createElement('div');
+    details.className = 'min-w-0 flex-1';
+    const name = document.createElement('p');
+    name.className = 'font-semibold text-sm truncate';
+    name.textContent = profile.name || 'Runner';
+    const age = document.createElement('p');
+    age.className = 'text-[11px] text-ink/45';
+    age.textContent = profile.ageGroup || '';
+    details.append(name, age);
+    const choose = document.createElement('button');
+    choose.type = 'button';
+    choose.className = 'text-xs font-bold text-clay disabled:text-ink/35';
+    choose.disabled = taken;
+    choose.textContent = taken ? 'Already joined' : 'Use profile';
+    choose.addEventListener('click', () => useRunnerProfile(id));
+    row.append(photo, details, choose);
+    wrap.appendChild(row);
+  });
+}
+
+function useRunnerProfile(id){
+  const profile = runnerProfiles[id];
+  if (!profile || profileAlreadyRegistered(id)) return;
+  selectedProfileId = id;
+  $('#name').value = profile.name || '';
+  $('#ageGroup').value = profile.ageGroup || '';
+  $('#name').readOnly = true;
+  $('#ageGroup').disabled = true;
+  $('#profilePhoto').disabled = true;
+  $('#profilePhotoDrop').classList.add('hidden');
+  $('#selectedProfilePhoto').src = profileImageUrl(profile);
+  $('#selectedProfileName').textContent = profile.name || 'Runner';
+  $('#selectedProfileAge').textContent = profile.ageGroup || '';
+  $('#selectedProfileCard').classList.remove('hidden');
+  $('#profileSelectionStatus').textContent = 'Saved profile selected for this fun run.';
+  $('#profileSelectionStatus').classList.remove('hidden');
+  $('#profileSearch').value = '';
+  $('#profileSearchResults').innerHTML = '';
+  showError('name', '');
+  showError('ageGroup', '');
+}
+
+function clearRunnerProfile(message){
+  selectedProfileId = '';
+  $('#name').readOnly = false;
+  $('#ageGroup').disabled = false;
+  $('#profilePhoto').disabled = false;
+  $('#profilePhotoDrop').classList.remove('hidden');
+  $('#name').value = '';
+  $('#ageGroup').value = '';
+  $('#profilePhoto').value = '';
+  $('#selectedProfileCard').classList.add('hidden');
+  $('#profileSelectionStatus').textContent = message || '';
+  $('#profileSelectionStatus').classList.toggle('hidden', !message);
+  handleProfilePhoto($('#profilePhoto'));
+  renderProfileSearch();
 }
 
 function renderDistances(){
@@ -1093,6 +1218,11 @@ function selectEvent(id){
   if (!events[id]) return;
   selectedEventId = id;
   eventSelect.value = id;
+  if (selectedProfileId && profileAlreadyRegistered(selectedProfileId)){
+    clearRunnerProfile('This profile is already registered for that fun run.');
+  } else {
+    renderProfileSearch();
+  }
   renderDistances();
   renderEventState();
   renderLiveCounts();
@@ -1205,9 +1335,11 @@ function renderRunnerSlideshow(reset){
     const photo = document.createElement('img');
     photo.className = 'mx-auto h-20 w-20 rounded-full object-cover border border-cream/15';
     photo.alt = `${runner.name || 'Runner'} profile`;
-    const profilePhoto = typeof runner.profilePhoto === 'string' &&
-      /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(runner.profilePhoto)
-      ? runner.profilePhoto : '';
+    const savedPhoto = runner.profilePhoto ||
+      (runner.profileId && runnerProfiles[runner.profileId] && runnerProfiles[runner.profileId].profilePhoto);
+    const profilePhoto = typeof savedPhoto === 'string' &&
+      /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(savedPhoto)
+      ? savedPhoto : '';
     photo.src = profilePhoto || `data:image/svg+xml,${encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#2f5b45"/><text x="50%" y="55%" text-anchor="middle" font-family="sans-serif" font-size="54" fill="#fbf6ec">${(runner.name || '?').trim().slice(0, 1).toUpperCase()}</text></svg>`
     )}`;
@@ -1233,6 +1365,8 @@ function renderRunnerSlideshow(reset){
 }
 
 eventSelect.addEventListener('change', () => selectEvent(eventSelect.value));
+$('#profileSearch').addEventListener('input', renderProfileSearch);
+$('#clearProfileBtn').addEventListener('click', () => clearRunnerProfile());
 
 onValue(ref(db, 'events'), snapshot => {
   events = snapshot.val() || {};
@@ -1243,8 +1377,21 @@ onValue(ref(db, 'events'), snapshot => {
   statusPill.textContent = 'Fun runs unavailable';
 });
 
+onValue(ref(db, 'runnerProfiles'), snapshot => {
+  runnerProfiles = snapshot.val() || {};
+  renderProfileSearch();
+  renderRunnerSlideshow(true);
+}, err => {
+  console.warn('Runner profiles unavailable:', err && err.message);
+});
+
 onValue(ref(db, 'registrations'), snapshot => {
   registrations = snapshot.val() || {};
+  if (selectedProfileId && profileAlreadyRegistered(selectedProfileId)){
+    clearRunnerProfile('This profile is already registered for this fun run.');
+  } else {
+    renderProfileSearch();
+  }
   renderLiveCounts();
   renderRunnerSlideshow(true);
 }, err => {
@@ -1424,6 +1571,7 @@ function buildReview(){
   const list = $('#reviewList');
   const rows = [
     ['Fun run', events[selectedEventId] ? events[selectedEventId].title : '—'],
+    ['Runner profile', selectedProfileId ? 'Saved profile' : 'New runner'],
     ['Name', $('#name').value.trim() || '—'],
     ['Age group', $('#ageGroup').value || '—'],
     ['Distance', getRadio('kilometers') || '—'],
@@ -1545,10 +1693,35 @@ form.addEventListener('submit', async e => {
       payload.proofOfPayment = base64;
       payload.proofFileName = file.name;
     }
-    const profilePhoto = $('#profilePhoto').files && $('#profilePhoto').files[0];
-    if (profilePhoto) payload.profilePhoto = await fileToBase64(profilePhoto);
+    let profileId = selectedProfileId;
+    let profilePhoto = '';
+    if (!profileId){
+      const photoFile = $('#profilePhoto').files && $('#profilePhoto').files[0];
+      if (photoFile) profilePhoto = await fileToBase64(photoFile);
+      const profileRef = push(ref(db, 'runnerProfiles'));
+      profileId = profileRef.key;
+      if (!profileId) throw new Error('Could not create runner profile.');
+      const profile = {
+        name: payload.name,
+        ageGroup: payload.ageGroup,
+        createdAt: Date.now()
+      };
+      if (profilePhoto) profile.profilePhoto = profilePhoto;
+      await set(profileRef, profile);
+      payload.reusedProfile = false;
+    } else {
+      if (profileAlreadyRegistered(profileId)){
+        throw Object.assign(new Error('This runner profile is already registered for this fun run.'), { code: 'duplicate-profile' });
+      }
+      payload.reusedProfile = true;
+    }
+    payload.profileId = profileId;
 
-    await set(push(ref(db, 'registrations')), payload);
+    const registrationRef = ref(db, `registrations/${selectedEventId}_${profileId}`);
+    const result = await runTransaction(registrationRef, current => current === null ? payload : undefined);
+    if (!result.committed){
+      throw Object.assign(new Error('This runner profile is already registered for this fun run.'), { code: 'duplicate-profile' });
+    }
 
     form.classList.add('hidden');
     $('#wizardHead').classList.add('hidden');
@@ -1563,8 +1736,11 @@ form.addEventListener('submit', async e => {
     formMsg.textContent = '';
   } catch (err) {
     console.error(err);
-    formMsg.textContent = 'Something went wrong. Please try again.';
+    formMsg.textContent = err.code === 'duplicate-profile'
+      ? err.message
+      : 'Something went wrong. Please try again.';
     formMsg.className = 'text-center text-sm mt-4 text-red-600 font-semibold';
+    renderProfileSearch();
   } finally {
     submitting = false;
     submitBtn.disabled = false;
@@ -1574,6 +1750,7 @@ form.addEventListener('submit', async e => {
 
 $('#againBtn').addEventListener('click', () => {
   form.reset();
+  clearRunnerProfile();
   syncChoices();
   syncTeeUI();
   handleFile($('#pop'));
