@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Xigurhu-Ntsongo Foundation Fun Run — Run the Sunrise</title>
+<meta name="description" content="Join the Xigurhu-Ntsongo Foundation Fun Run. Find an upcoming event and register online." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300..800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#171210', coal: '#241b16', clay: '#b8502c', ember: '#e2602b',
+          gold: '#e9a83c', sand: '#f1e3cd', cream: '#fbf6ec', moss: '#2f5b45'
+        },
+        fontFamily: {
+          display: ['Fraunces', 'Georgia', 'serif'],
+          sans: ['Manrope', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+  :root{
+    --ink:#171210; --cream:#fbf6ec; --clay:#b8502c; --ember:#e2602b;
+    --gold:#e9a83c; --sand:#f1e3cd; --moss:#2f5b45;
+  }
+  html{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  body{ background:var(--cream); color:var(--ink); overflow-x:hidden; }
+  section[id]{ scroll-margin-top:96px; }
+
+  /* ---------- Textile / geometric pattern utilities ---------- */
+  .pattern-diamonds{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8502c' stroke-width='1.1' opacity='.30'%3E%3Cpath d='M32 5 59 32 32 59 5 32Z'/%3E%3Cpath d='M32 19 45 32 32 45 19 32Z'/%3E%3Ccircle cx='32' cy='32' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:64px 64px;
+  }
+  .pattern-diamonds-light{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e9a83c' stroke-width='1.1' opacity='.22'%3E%3Cpath d='M32 5 59 32 32 59 5 32Z'/%3E%3Cpath d='M32 19 45 32 32 45 19 32Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:64px 64px;
+  }
+  .pattern-zigzag{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24'%3E%3Cpath d='M0 18 10 6 20 18 30 6 40 18 50 6 60 18 70 6 80 18' fill='none' stroke='%23e9a83c' stroke-width='2' opacity='.40'/%3E%3C/svg%3E");
+    background-size:80px 24px;
+  }
+  .grain::after{
+    content:''; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;
+  }
+  @media (max-width:767px){ .grain::after{ display:none; } }
+
+  /* ---------- Header ---------- */
+  #siteHeader{ transition:background .45s ease, backdrop-filter .45s ease, border-color .45s ease, box-shadow .45s ease; border-bottom:1px solid transparent; }
+  #siteHeader.is-scrolled{
+    background:rgba(251,246,236,.82); backdrop-filter:blur(16px) saturate(1.2);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2);
+    border-bottom-color:rgba(36,27,22,.08); box-shadow:0 10px 40px -30px rgba(36,27,22,.6);
+  }
+  .nav-link{ position:relative; padding-bottom:3px; color:rgba(23,18,16,.72); transition:color .25s; }
+  .nav-link:hover{ color:var(--ink); }
+  .nav-link::after{
+    content:''; position:absolute; left:0; bottom:0; height:1.5px; width:100%;
+    background:var(--ember); transform:scaleX(0); transform-origin:right;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .nav-link:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+  #mobileNav{ max-height:0; overflow:hidden; transition:max-height .5s cubic-bezier(.2,.8,.2,1); }
+  #mobileNav.open{ max-height:360px; }
+  #menuBtn span{ display:block; height:1.6px; width:22px; background:var(--ink); border-radius:2px; transition:transform .35s, opacity .3s; }
+  #menuBtn.open span:nth-child(1){ transform:translateY(6.2px) rotate(45deg); }
+  #menuBtn.open span:nth-child(2){ opacity:0; }
+  #menuBtn.open span:nth-child(3){ transform:translateY(-6.2px) rotate(-45deg); }
+
+  /* ---------- Logo ---------- */
+  .logo-badge{ width:40px; height:40px; display:grid; place-items:center; }
+  .logo-badge svg{ width:100%; height:100%; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  a:hover .logo-badge svg{ transform:rotate(90deg); }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+    padding:1rem 1.9rem; border-radius:999px; font-weight:700; color:#fff; font-size:.95rem;
+    background:linear-gradient(135deg,#e2602b 0%,#b8502c 100%);
+    box-shadow:0 18px 40px -18px rgba(226,96,43,.75);
+    overflow:hidden; isolation:isolate; cursor:pointer;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+  }
+  .btn-primary:hover{ transform:translateY(-2px) scale(1.015); box-shadow:0 26px 54px -20px rgba(226,96,43,.9); }
+  .btn-primary:active{ transform:translateY(0) scale(.99); }
+  .btn-primary::after{
+    content:''; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.38) 50%,transparent 75%);
+    transform:translateX(-130%); transition:transform .8s ease;
+  }
+  .btn-primary:hover::after{ transform:translateX(130%); }
+  .btn-primary .arrow{ transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  .btn-primary:hover .arrow{ transform:translateX(4px); }
+
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:.5rem; padding:1rem 1.7rem; border-radius:999px;
+    font-weight:600; font-size:.95rem; color:var(--ink);
+    border:1px solid rgba(36,27,22,.18); background:rgba(255,255,255,.4);
+    transition:background .3s, border-color .3s, transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .btn-ghost:hover{ background:#fff; border-color:rgba(226,96,43,.55); transform:translateY(-2px); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(120% 85% at 50% 108%, rgba(233,168,60,.50) 0%, rgba(226,96,43,.22) 38%, rgba(251,246,236,0) 72%),
+      linear-gradient(180deg,#fbf6ec 0%,#fbf6ec 52%,#f7ecda 100%);
+  }
+  .hero-sun{
+    position:absolute; left:50%; bottom:-38vmin; transform:translateX(-50%);
+    width:96vmin; height:96vmin; border-radius:9999px; pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, #f8cd6e 0%, #e9a83c 34%, #e2602b 62%, rgba(226,96,43,0) 72%);
+    opacity:.8;
+  }
+  .hero-arcs{ position:absolute; left:50%; bottom:-2px; transform:translateX(-50%); width:170%; max-width:none; height:auto; pointer-events:none; }
+  .hero-route{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.55; }
+
+  .hero-pill{
+    display:inline-flex; align-items:center; gap:.6rem;
+    padding:.5rem 1.1rem; border-radius:999px; font-size:.7rem; font-weight:700;
+    letter-spacing:.18em; text-transform:uppercase;
+    background:rgba(255,255,255,.55); border:1px solid rgba(36,27,22,.10);
+    backdrop-filter:blur(8px); color:rgba(36,27,22,.75);
+  }
+  .live-dot{ width:7px; height:7px; border-radius:999px; background:var(--ember); position:relative; }
+  .live-dot::after{
+    content:''; position:absolute; inset:-4px; border-radius:999px; border:1px solid rgba(226,96,43,.6);
+    animation:pulseRing 2s ease-out infinite;
+  }
+  @keyframes pulseRing{ 0%{transform:scale(.6);opacity:1} 100%{transform:scale(1.7);opacity:0} }
+
+  .hero-title{ font-size:clamp(3.1rem, 11vw, 8.6rem); line-height:.9; letter-spacing:-.035em; font-weight:600; }
+  .hero-title .split span{ will-change:transform,opacity; }
+
+  /* ---------- Countdown ---------- */
+  .cd-card{
+    background:rgba(255,255,255,.55); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(36,27,22,.09); border-radius:1.1rem; padding:1.1rem .5rem;
+    box-shadow:0 20px 50px -35px rgba(36,27,22,.6);
+  }
+  .cd-clip{ display:block; overflow:hidden; }
+  .cd-num{
+    display:block; font-family:'Fraunces',Georgia,serif; font-weight:600;
+    font-size:clamp(1.75rem,5.6vw,3.3rem); line-height:1; font-variant-numeric:tabular-nums;
+    color:var(--coal); will-change:transform,opacity;
+  }
+  .cd-lbl{
+    display:block; margin-top:.55rem; font-size:.58rem; letter-spacing:.24em;
+    text-transform:uppercase; color:rgba(36,27,22,.55); font-weight:700;
+  }
+
+  /* ---------- Marquee ---------- */
+  .marquee{ position:relative; overflow:hidden; }
+  .marquee-track{ display:flex; width:max-content; animation:marquee 34s linear infinite; }
+  .marquee:hover .marquee-track{ animation-play-state:paused; }
+  @keyframes marquee{ to{ transform:translateX(-50%); } }
+  .marquee-group{ display:flex; align-items:center; gap:2.6rem; padding-right:2.6rem; }
+
+  /* ---------- Cards / surfaces ---------- */
+  .run-card{
+    position:relative; background:rgba(255,255,255,.7); border:1px solid rgba(36,27,22,.10);
+    border-radius:1.5rem; padding:2rem 1.8rem; overflow:hidden;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s, border-color .5s;
+  }
+  .run-card::before{
+    content:''; position:absolute; inset:-1px; pointer-events:none; opacity:0; transition:opacity .5s;
+    background:radial-gradient(120% 80% at 100% 0%, rgba(233,168,60,.25), transparent 62%);
+  }
+  .run-card:hover{ transform:translateY(-7px); border-color:rgba(226,96,43,.45); box-shadow:0 34px 70px -38px rgba(36,27,22,.5); }
+  .run-card:hover::before{ opacity:1; }
+  .run-card .card-arrow{ transition:transform .4s cubic-bezier(.2,.8,.2,1); }
+  .run-card:hover .card-arrow{ transform:translateX(6px); }
+
+  .glass{ background:rgba(255,255,255,.55); backdrop-filter:blur(14px); border:1px solid rgba(36,27,22,.08); }
+
+  /* ---------- Form ---------- */
+  .field{
+    width:100%; background:rgba(255,255,255,.75); border:1px solid rgba(36,27,22,.14);
+    border-radius:.9rem; padding:.9rem 1rem; font-size:.95rem; color:var(--ink);
+    transition:border-color .25s, box-shadow .25s, background .25s, transform .25s;
+  }
+  .field::placeholder{ color:rgba(36,27,22,.35); }
+  .field:focus{ outline:none; border-color:var(--ember); background:#fff; box-shadow:0 0 0 4px rgba(226,96,43,.14); }
+  .field[aria-invalid="true"]{ border-color:#c0392b; box-shadow:0 0 0 4px rgba(192,57,43,.12); }
+  select.field{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23241b16' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 1rem center; padding-right:2.6rem; }
+
+  .choice{
+    position:relative; display:flex; align-items:center; gap:.85rem; cursor:pointer;
+    border:1px solid rgba(36,27,22,.14); background:rgba(255,255,255,.6);
+    border-radius:1rem; padding:.95rem 1rem;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, background .3s, box-shadow .3s;
+  }
+  .choice:hover{ transform:translateY(-2px); border-color:rgba(226,96,43,.45); }
+  .choice .tick{
+    width:20px; height:20px; border-radius:999px; border:1.5px solid rgba(36,27,22,.25);
+    display:grid; place-items:center; flex-shrink:0; transition:all .3s;
+  }
+  .choice .tick::after{ content:''; width:8px; height:8px; border-radius:999px; background:var(--ember); transform:scale(0); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+  .choice.is-selected{
+    border-color:var(--ember);
+    background:linear-gradient(180deg, rgba(226,96,43,.08), rgba(233,168,60,.10));
+    box-shadow:0 14px 34px -24px rgba(226,96,43,.9);
+  }
+  .choice.is-selected .tick{ border-color:var(--ember); }
+  .choice.is-selected .tick::after{ transform:scale(1); }
+
+  .err{ font-size:.76rem; color:#b03a2e; margin-top:.4rem; min-height:0; display:none; }
+  .err.show{ display:block; animation:errIn .35s ease both; }
+  @keyframes errIn{ from{opacity:0; transform:translateY(-3px)} to{opacity:1; transform:none} }
+
+  /* ---------- Wizard steps ---------- */
+  .step{ display:none; }
+  .step.active{ display:block; }
+  .step-dot{
+    width:2.15rem; height:2.15rem; border-radius:999px; display:grid; place-items:center;
+    font-weight:800; font-size:.78rem; border:1px solid rgba(36,27,22,.18);
+    background:#fff; color:rgba(36,27,22,.45); transition:all .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .step-dot.active{ background:var(--ember); border-color:var(--ember); color:#fff; box-shadow:0 0 0 6px rgba(226,96,43,.14); }
+  .step-dot.done{ background:var(--moss); border-color:var(--moss); color:#fff; }
+  .step-bar{ height:3px; background:rgba(36,27,22,.10); border-radius:999px; overflow:hidden; }
+  .step-bar > span{ display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#e9a83c,#e2602b); transition:width .55s cubic-bezier(.2,.8,.2,1); }
+
+  /* ---------- Upload dropzone ---------- */
+  .pop-drop{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem;
+    border:1.5px dashed rgba(36,27,22,.25); border-radius:1rem; padding:1.6rem 1rem;
+    background:rgba(255,255,255,.55); cursor:pointer; text-align:center;
+    transition:border-color .3s, background .3s, transform .3s;
+  }
+  .pop-drop:hover{ border-color:var(--ember); background:rgba(255,255,255,.9); transform:translateY(-1px); }
+  .pop-drop.has-file{ border-style:solid; border-color:var(--moss); background:rgba(47,91,69,.06); }
+
+  /* ---------- Success ---------- */
+  .success-check circle, .success-check path{ stroke-dasharray:320; stroke-dashoffset:320; animation:draw 1s ease forwards; }
+  .success-check path{ animation-delay:.35s; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ---------- Scroll cue ---------- */
+  .scroll-cue span{ display:block; width:1px; height:44px; background:linear-gradient(to bottom, rgba(36,27,22,.45), transparent); margin:0 auto; }
+  .scroll-cue span::after{ content:''; display:block; width:5px; height:5px; border-radius:999px; background:var(--ember); margin:0 auto; animation:cue 1.8s ease-in-out infinite; }
+  @keyframes cue{ 0%{transform:translateY(0); opacity:1} 80%{transform:translateY(38px); opacity:0} 100%{opacity:0} }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{ animation:none; }
+    .live-dot::after, .scroll-cue span::after, .success-check circle, .success-check path{ animation:none; }
+    .success-check circle, .success-check path{ stroke-dashoffset:0; }
+    *{ scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+
+<body class="font-sans grain antialiased">
+
+<!-- ================= INTRO ================= -->
+<div id="intro" class="fixed inset-0 z-[100] grid place-items-center bg-cream">
+  <div class="text-center px-6">
+    <div class="mx-auto w-14 h-14">
+      <svg viewBox="0 0 40 40" class="w-full h-full">
+        <path d="M20 2 38 20 20 38 2 20Z" fill="#e2602b"/>
+        <circle cx="20" cy="20" r="5.5" fill="#fbf6ec"/>
+      </svg>
+    </div>
+    <p class="mt-5 font-display text-2xl tracking-tight">Xigurhu-Ntsongo</p>
+    <p class="text-[10px] uppercase tracking-[0.3em] text-ink/45 mt-1">Foundation Fun Run</p>
+    <div class="mt-7 h-[3px] w-56 max-w-[70vw] mx-auto rounded-full bg-ink/10 overflow-hidden">
+      <div id="introBar" class="h-full w-0 rounded-full" style="background:linear-gradient(90deg,#e9a83c,#e2602b)"></div>
+    </div>
+  </div>
+</div>
+<script>setTimeout(function(){var i=document.getElementById('intro'); if(i) i.remove();},4500);</script>
+
+<!-- ================= HEADER ================= -->
+<header id="siteHeader" class="fixed top-0 inset-x-0 z-50">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3">
+      <span class="logo-badge">
+        <svg viewBox="0 0 40 40"><path d="M20 2 38 20 20 38 2 20Z" fill="#e2602b"/><circle cx="20" cy="20" r="5.5" fill="#fbf6ec"/></svg>
+      </span>
+      <span class="leading-tight">
+        <span class="block font-display text-[15px] font-semibold tracking-tight">Xigurhu-Ntsongo</span>
+        <span class="block text-[9.5px] uppercase tracking-[0.22em] text-ink/50">Foundation Fun Run</span>
+      </span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
+      <a href="#run" class="nav-link">The Run</a>
+      <a href="#cause" class="nav-link">The Cause</a>
+      <a href="#community" class="nav-link">Community</a>
+      <a href="#register" class="btn-primary !py-3 !px-6 !text-[13px]">Join the Run <span class="arrow">→</span></a>
+    </nav>
+
+    <button id="menuBtn" class="md:hidden flex flex-col gap-[5px] p-2" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div id="mobileNav" class="md:hidden bg-cream/95 backdrop-blur-xl border-t border-ink/10">
+    <div class="px-6 py-5 flex flex-col gap-4 text-sm font-semibold">
+      <a href="#run" class="mob-link">The Run</a>
+      <a href="#cause" class="mob-link">The Cause</a>
+      <a href="#community" class="mob-link">Community</a>
+      <a href="#register" class="mob-link btn-primary !py-3 mt-1">Join the Run →</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section id="top" class="hero relative overflow-hidden pt-[132px] pb-24 sm:pb-32">
+  <div class="hero-sun" aria-hidden="true"></div>
+
+  <!-- running route line -->
+  <svg class="hero-route" viewBox="0 0 1440 760" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <path id="routePath" d="M-40 620 C 260 560, 300 330, 620 350 S 1000 520, 1180 420 1380 210, 1520 240"
+          stroke="#b8502c" stroke-width="1.6" stroke-dasharray="6 9" stroke-linecap="round" opacity=".55"/>
+  </svg>
+
+  <!-- concentric arcs -->
+  <svg class="hero-arcs" viewBox="0 0 1200 420" fill="none" aria-hidden="true">
+    <g stroke="#b8502c" stroke-width="1.2" opacity=".28">
+      <path d="M40 420a560 560 0 0 1 1120 0"/>
+      <path d="M130 420a470 470 0 0 1 940 0"/>
+      <path d="M220 420a380 380 0 0 1 760 0"/>
+      <path d="M310 420a290 290 0 0 1 580 0"/>
+    </g>
+    <g stroke="#e9a83c" stroke-width="1" opacity=".35">
+      <path d="M355 420a245 245 0 0 1 490 0" stroke-dasharray="3 7"/>
+    </g>
+  </svg>
+
+  <!-- textile texture -->
+  <div class="absolute inset-0 pattern-diamonds opacity-40 pointer-events-none"
+       style="mask-image:radial-gradient(90% 70% at 50% 40%, #000 20%, transparent 75%); -webkit-mask-image:radial-gradient(90% 70% at 50% 40%, #000 20%, transparent 75%)"></div>
+
+  <!-- floating shapes -->
+  <div class="absolute left-[7%] top-[26%] float hidden sm:block" aria-hidden="true">
+    <svg width="42" height="42" viewBox="0 0 42 42"><path d="M21 2 40 21 21 40 2 21Z" fill="none" stroke="#e2602b" stroke-width="1.4" opacity=".65"/></svg>
+  </div>
+  <div class="absolute right-[9%] top-[20%] float hidden sm:block" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="none" stroke="#2f5b45" stroke-width="1.4" opacity=".55"/></svg>
+  </div>
+  <div class="absolute right-[16%] bottom-[26%] float hidden md:block" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 1v32M1 17h32" stroke="#e9a83c" stroke-width="1.6" opacity=".7"/></svg>
+  </div>
+  <div class="absolute left-[14%] bottom-[18%] float hidden md:block" aria-hidden="true">
+    <svg width="60" height="14" viewBox="0 0 60 14"><path d="M1 12 9 2l8 10L25 2l8 10L41 2l8 10 9-10" fill="none" stroke="#b8502c" stroke-width="1.4" opacity=".5"/></svg>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 text-center">
+    <div class="hero-pill">
+      <span class="live-dot"></span>
+      <span id="statusPill">Loading fun runs…</span>
+    </div>
+
+    <h1 class="hero-title font-display mt-7">
+      <span class="block split" data-split="chars">RUN THE</span>
+      <span class="block split italic" data-split="chars" style="color:var(--ember)">SUNRISE.</span>
+    </h1>
+
+    <p class="hero-sub mt-7 mx-auto max-w-xl text-[15px] sm:text-base leading-relaxed text-ink/65">
+      Find your next start line with the Xigurhu-Ntsongo Foundation. Join a community
+      run and support local programmes with every stride.
+    </p>
+
+    <div class="hero-cta mt-9 flex flex-wrap items-center justify-center gap-3">
+      <a href="#register" class="btn-primary">Join the Run <span class="arrow">→</span></a>
+      <a href="#run" class="btn-ghost">Explore fun runs</a>
+    </div>
+
+    <!-- COUNTDOWN -->
+    <div id="countdownWrap" class="mt-14 grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl mx-auto">
+      <div class="cd-card"><span class="cd-clip"><span class="cd-num" id="cd-days">00</span></span><span class="cd-lbl">Days</span></div>
+      <div class="cd-card"><span class="cd-clip"><span class="cd-num" id="cd-hours">00</span></span><span class="cd-lbl">Hours</span></div>
+      <div class="cd-card"><span class="cd-clip"><span class="cd-num" id="cd-minutes">00</span></span><span class="cd-lbl">Minutes</span></div>
+      <div class="cd-card"><span class="cd-clip"><span class="cd-num" id="cd-seconds">00</span></span><span class="cd-lbl">Seconds</span></div>
+    </div>
+
+    <div id="liveBanner" class="hidden mt-14">
+      <div class="inline-flex items-center gap-3 px-6 py-4 rounded-2xl glass">
+        <span class="live-dot"></span>
+        <span class="font-display text-xl" id="liveBannerText">The run is live</span>
+      </div>
+    </div>
+
+    <div id="noEventsMessage" class="hidden mt-14 font-display text-xl text-ink/60">No fun runs available</div>
+
+    <div id="heroTicker" class="hero-ticker mt-9 inline-flex items-center gap-2.5 text-[13px] font-semibold text-ink/60">
+      <span class="live-dot"></span>
+      <span><span id="heroCount" class="text-ink">0</span> runners already in</span>
+    </div>
+  </div>
+
+  <div class="scroll-cue mt-14 text-center" aria-hidden="true"><span></span></div>
+</section>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee bg-ink text-cream py-4 border-y border-ink/30">
+  <div class="marquee-track font-display text-lg sm:text-xl tracking-tight">
+    <div class="marquee-group">
+      <span>FUN RUN</span><span class="text-gold">◆</span><span>COMMUNITY</span><span class="text-ember">◆</span><span>START LINE</span><span class="text-gold">◆</span>
+      <span class="text-cream/70">UPCOMING FUN RUNS</span><span class="text-ember">◆</span><span class="italic">Run the sunrise</span><span class="text-gold">◆</span>
+    </div>
+    <div class="marquee-group" aria-hidden="true">
+      <span>FUN RUN</span><span class="text-gold">◆</span><span>COMMUNITY</span><span class="text-ember">◆</span><span>START LINE</span><span class="text-gold">◆</span>
+      <span class="text-cream/70">UPCOMING FUN RUNS</span><span class="text-ember">◆</span><span class="italic">Run the sunrise</span><span class="text-gold">◆</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= THE RUN ================= -->
+<section id="run" class="relative py-24 sm:py-32" data-reveal>
+  <div class="absolute inset-0 pattern-zigzag opacity-[0.18] pointer-events-none"
+       style="mask-image:linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); -webkit-mask-image:linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent)"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="max-w-2xl" data-reveal-item>
+      <p class="text-[11px] uppercase tracking-[0.28em] font-bold text-clay/80">The Route</p>
+      <h2 class="font-display text-4xl sm:text-5xl md:text-6xl tracking-tight leading-[1.02] mt-4">
+        Find your next<br><span class="italic text-ember">start line.</span>
+      </h2>
+      <p class="mt-5 text-ink/60 leading-relaxed">
+        Explore upcoming events, read the details and choose the fun run that is right for you.
+      </p>
+    </div>
+
+    <div id="eventCards" class="grid md:grid-cols-3 gap-5 mt-14"></div>
+    <p id="noEventCards" class="hidden mt-10 text-sm text-ink/55">No fun runs available.</p>
+  </div>
+</section>
+
+<!-- ================= THE CAUSE ================= -->
+<section id="cause" class="relative py-24 sm:py-32 overflow-hidden" data-reveal>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+
+    <div class="relative" data-reveal-item>
+      <div class="absolute -inset-6 rounded-[2.5rem] pattern-diamonds opacity-30 pointer-events-none"></div>
+      <div class="relative rounded-[2rem] overflow-hidden border border-ink/10 bg-gradient-to-b from-[#f7e6c8] to-[#f3d9b6]">
+        <svg viewBox="0 0 600 560" class="w-full h-auto" aria-hidden="true">
+          <defs>
+            <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8cd6e"/><stop offset="60%" stop-color="#e9a83c"/><stop offset="100%" stop-color="#e2602b"/>
+            </linearGradient>
+          </defs>
+          <circle cx="300" cy="300" r="150" fill="url(#sunG)" opacity=".92"/>
+          <g fill="none" stroke="#b8502c" stroke-width="1.4" opacity=".45">
+            <path d="M120 300a180 180 0 0 1 360 0"/>
+            <path d="M150 300a150 150 0 0 1 300 0"/>
+          </g>
+          <path d="M0 420c70-46 120-46 190 0s120 46 190 0 120-46 220 0v140H0Z" fill="#2f5b45" opacity=".16"/>
+          <path d="M0 470c80-38 130-38 200 0s130 38 200 0 130-38 200 0v90H0Z" fill="#2f5b45" opacity=".22"/>
+          <path d="M40 470C160 430 220 330 320 340s150 90 240 60" fill="none" stroke="#171210" stroke-width="2" stroke-dasharray="7 10" stroke-linecap="round" opacity=".55"/>
+          <g transform="translate(268 372)" fill="none" stroke="#171210" stroke-width="3.4" stroke-linecap="round">
+            <circle cx="0" cy="-30" r="8" fill="#171210" stroke="none"/>
+            <path d="M-4-18 4-2M4-2l-14 20M4-2l14 16M-4-14l-18 8M-4-14l16-8"/>
+          </g>
+          <g stroke="#171210" stroke-width="1.2" opacity=".35">
+            <path d="M300 90v40M280 110h40"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.28em] font-bold text-clay/80" data-reveal-item>The Cause</p>
+      <h2 class="font-display text-4xl sm:text-5xl tracking-tight leading-[1.05] mt-4" data-reveal-item>
+        Every stride<br><span class="italic text-ember">builds something.</span>
+      </h2>
+      <p class="mt-6 text-ink/65 leading-relaxed" data-reveal-item>
+        The Xigurhu-Ntsongo Foundation Fun Run is more than a race. Every entry supports
+        community programmes in education, health and sport — so the kilometres you cover
+        keep working long after the finish line.
+      </p>
+
+      <div class="mt-10 grid grid-cols-3 gap-4" data-reveal-item>
+        <div class="glass rounded-2xl p-4">
+          <p class="font-display text-3xl" data-count="registered">0</p>
+          <p class="text-[10px] uppercase tracking-[0.18em] font-bold text-ink/45 mt-1">Runners</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="font-display text-3xl" data-count="km">0</p>
+          <p class="text-[10px] uppercase tracking-[0.18em] font-bold text-ink/45 mt-1">KM pledged</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="font-display text-3xl" id="eventDays">—</p>
+          <p class="text-[10px] uppercase tracking-[0.18em] font-bold text-ink/45 mt-1">Days of run</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMMUNITY (LIVE) ================= -->
+<section id="community" class="relative bg-ink text-cream py-24 sm:py-28 overflow-hidden" data-reveal>
+  <div class="absolute inset-0 pattern-diamonds-light opacity-70 pointer-events-none"
+       style="mask-image:radial-gradient(80% 80% at 20% 20%, #000, transparent 70%); -webkit-mask-image:radial-gradient(80% 80% at 20% 20%, #000, transparent 70%)"></div>
+  <div class="absolute -right-24 -bottom-24 w-96 h-96 rounded-full opacity-40 pointer-events-none"
+       style="background:radial-gradient(circle,#e2602b,transparent 65%)"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div data-reveal-item>
+        <p class="text-[11px] uppercase tracking-[0.28em] font-bold text-gold/90">Live from the start line</p>
+        <h2 class="font-display text-4xl sm:text-5xl tracking-tight mt-4">The community<br><span class="italic text-gold">is already moving.</span></h2>
+      </div>
+      <p class="text-cream/55 text-sm max-w-xs leading-relaxed" data-reveal-item>
+        Counts update the moment someone registers. Join the runners already committed to the sunrise.
+      </p>
+    </div>
+
+    <div class="mt-14 grid sm:grid-cols-3 gap-5">
+      <div class="a-stat" data-reveal-item>
+        <p class="font-display text-5xl sm:text-6xl" data-count="registered">0</p>
+        <p class="mt-3 text-[10px] uppercase tracking-[0.22em] font-bold text-cream/45">Registered runners</p>
+      </div>
+      <div class="a-stat" data-reveal-item>
+        <p class="font-display text-5xl sm:text-6xl" data-count="km">0</p>
+        <p class="mt-3 text-[10px] uppercase tracking-[0.22em] font-bold text-cream/45">Kilometres pledged</p>
+      </div>
+      <div class="a-stat" data-reveal-item>
+        <p class="font-display text-5xl sm:text-6xl" id="daysToGo">—</p>
+        <p class="mt-3 text-[10px] uppercase tracking-[0.22em] font-bold text-cream/45">Days to go</p>
+      </div>
+    </div>
+
+    <div class="mt-10" data-reveal-item>
+      <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.18em] text-cream/45 mb-3">
+        <span>Goal · 500 runners</span>
+        <span id="goalPct">0%</span>
+      </div>
+      <div class="h-2 rounded-full bg-cream/10 overflow-hidden">
+        <div id="goalBar" class="h-full w-0 rounded-full" style="background:linear-gradient(90deg,#e9a83c,#e2602b); transition:width 1s cubic-bezier(.2,.8,.2,1)"></div>
+      </div>
+    </div>
+
+    <div class="mt-12" data-reveal-item>
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.22em] font-bold text-gold/80">Meet the runners</p>
+          <h3 class="font-display text-2xl mt-1">On this start line</h3>
+        </div>
+        <p id="runnerSlideStatus" class="text-[11px] text-cream/40"></p>
+      </div>
+      <div id="runnerSlideshow" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REGISTRATION ================= -->
+<section id="register" class="relative py-24 sm:py-32" style="background:linear-gradient(180deg,#fbf6ec 0%,#f6ead6 100%)">
+  <div class="absolute inset-0 pattern-diamonds opacity-25 pointer-events-none"
+       style="mask-image:radial-gradient(70% 60% at 80% 10%, #000, transparent 70%); -webkit-mask-image:radial-gradient(70% 60% at 80% 10%, #000, transparent 70%)"></div>
+
+  <div class="relative max-w-3xl mx-auto px-5 sm:px-8" data-reveal>
+    <div class="text-center">
+      <p class="text-[11px] uppercase tracking-[0.28em] font-bold text-clay/80" data-reveal-item>Registration</p>
+      <h2 class="font-display text-4xl sm:text-5xl tracking-tight mt-4" data-reveal-item>Claim your <span class="italic text-ember">start line.</span></h2>
+      <p class="mt-4 text-ink/60" data-reveal-item>Three quick steps. Your entry is confirmed instantly.</p>
+    </div>
+
+    <div class="mt-12 rounded-[1.75rem] bg-white/70 border border-ink/10 shadow-[0_40px_90px_-60px_rgba(36,27,22,.7)] backdrop-blur-xl p-6 sm:p-9">
+
+      <div id="eventChoiceWrap" class="mb-7">
+        <label for="eventSelect" class="block text-sm font-bold mb-1.5">Choose a fun run <span class="text-ember">*</span></label>
+        <select id="eventSelect" class="field"></select>
+        <p id="noRegistrationEvents" class="hidden text-sm text-clay font-semibold mt-2">No fun runs available for registration.</p>
+      </div>
+
+      <!-- Progress -->
+      <div id="wizardHead" class="hidden">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="step-dot active" data-dot="1">1</div>
+            <div class="step-dot" data-dot="2">2</div>
+            <div class="step-dot" data-dot="3">3</div>
+          </div>
+          <p id="stepLabel" class="text-[10px] uppercase tracking-[0.22em] font-bold text-ink/40">Step 1 of 3 · Your details</p>
+        </div>
+        <div class="step-bar mt-5"><span id="stepFill"></span></div>
+      </div>
+
+      <form id="regForm" novalidate class="hidden mt-8">
+
+        <!-- STEP 1 -->
+        <div class="step active" data-step="1">
+          <div class="space-y-5">
+            <div>
+              <label for="name" class="block text-sm font-bold mb-1.5">Name and Surname <span class="text-ember">*</span></label>
+              <input id="name" type="text" class="field" placeholder="e.g. Thandi Mokoena" autocomplete="name" />
+              <p class="err" data-err="name"></p>
+            </div>
+            <div>
+              <label for="ageGroup" class="block text-sm font-bold mb-1.5">Age group <span class="text-ember">*</span></label>
+              <select id="ageGroup" class="field">
+                <option value="">Select age group</option>
+                <option>Under 12</option><option>12-17</option><option>18-29</option>
+                <option>30-44</option><option>45-59</option><option>60+</option>
+              </select>
+              <p class="err" data-err="ageGroup"></p>
+            </div>
+            <div>
+              <p class="block text-sm font-bold mb-2">Profile photo <span class="text-ink/40 font-normal">(optional)</span></p>
+              <label for="profilePhoto" id="profilePhotoDrop" class="pop-drop">
+                <span id="profilePhotoLabel" class="font-semibold text-sm">Click to upload a profile photo</span>
+                <span class="text-[11px] text-ink/45">JPG, PNG or WebP · max 5 MB</span>
+                <input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+              </label>
+              <p class="err" data-err="profilePhoto"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step" data-step="2">
+          <div class="space-y-6">
+            <div>
+              <p class="block text-sm font-bold mb-2.5">Which distance? <span class="text-ember">*</span></p>
+              <div class="grid sm:grid-cols-3 gap-3" id="kmGroup"></div>
+              <p class="err" data-err="kilometers"></p>
+            </div>
+
+            <div>
+              <p class="block text-sm font-bold mb-2.5">Do you need a T-shirt? (R250.00 each) <span class="text-ember">*</span></p>
+              <div class="grid sm:grid-cols-2 gap-3" id="teeGroup">
+                <label class="choice" data-choice>
+                  <input type="radio" name="needTshirt" value="No" class="sr-only" />
+                  <span class="tick"></span>
+                  <span class="text-sm font-semibold">No, thank you</span>
+                </label>
+                <label class="choice" data-choice>
+                  <input type="radio" name="needTshirt" value="Yes" class="sr-only" />
+                  <span class="tick"></span>
+                  <span class="text-sm font-semibold">Yes — R250.00</span>
+                </label>
+              </div>
+              <p class="err" data-err="needTshirt"></p>
+            </div>
+
+            <div id="sizeWrap" class="hidden">
+              <label for="tshirtSize" class="block text-sm font-bold mb-1.5">Size of T-shirt <span class="text-ember">*</span></label>
+              <select id="tshirtSize" class="field">
+                <option value="">Select size</option>
+                <option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+              </select>
+              <p class="err" data-err="tshirtSize"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step" data-step="3">
+          <div class="space-y-5">
+            <div id="payBlock" class="hidden rounded-2xl border border-gold/50 bg-[#fdf3dd] p-5">
+              <p class="text-sm font-extrabold flex items-center gap-2">💳 Banking details for T-shirt purchase</p>
+              <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-ink/70">
+                <p><span class="font-semibold text-ink">Bank:</span> CAPITEC BANK</p>
+                <p><span class="font-semibold text-ink">Account:</span> 1365647348</p>
+                <p><span class="font-semibold text-ink">Type:</span> Savings</p>
+                <p><span class="font-semibold text-ink">PoP to:</span> 064 651 0747</p>
+              </div>
+            </div>
+
+            <div id="popBlock" class="hidden">
+              <p class="block text-sm font-bold mb-2">Upload proof of payment <span class="text-ember">*</span></p>
+              <label for="pop" id="popDrop" class="pop-drop">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#b8502c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span id="popLabel" class="font-semibold text-sm">Click to upload your proof of payment</span>
+                <span class="text-[11px] text-ink/45">JPG, PNG or PDF · max 3 MB</span>
+                <input id="pop" type="file" accept="image/*,.pdf" class="sr-only" />
+              </label>
+              <p class="err" data-err="pop"></p>
+            </div>
+
+            <div id="noPayBlock" class="hidden rounded-2xl border border-moss/30 bg-moss/5 p-5 text-sm text-moss font-semibold">
+              No payment required — your entry is free. See you at the start line.
+            </div>
+
+            <div class="rounded-2xl border border-ink/10 bg-white/60 p-5">
+              <p class="text-[10px] uppercase tracking-[0.22em] font-bold text-ink/40 mb-3">Review your entry</p>
+              <dl id="reviewList" class="divide-y divide-ink/8 text-sm"></dl>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <div class="mt-9 flex items-center justify-between gap-3">
+          <button type="button" id="backBtn" class="btn-ghost !py-3 !px-6 !text-sm hidden">← Back</button>
+          <div class="flex-1"></div>
+          <button type="button" id="nextBtn" class="btn-primary !py-3 !px-7 !text-sm">Continue <span class="arrow">→</span></button>
+          <button type="submit" id="submitBtn" class="btn-primary !py-3 !px-7 !text-sm hidden">Complete registration <span class="arrow">→</span></button>
+        </div>
+        <p id="formMsg" class="text-center text-sm mt-4"></p>
+      </form>
+
+      <!-- SUCCESS -->
+      <div id="successPanel" class="hidden text-center py-6">
+        <svg class="success-check mx-auto" width="84" height="84" viewBox="0 0 84 84" fill="none">
+          <circle cx="42" cy="42" r="38" stroke="#2f5b45" stroke-width="2.5" opacity=".35"/>
+          <path d="M26 43.5 37 54.5 59 31" stroke="#2f5b45" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="font-display text-3xl mt-6">You’re in.</h3>
+        <p class="text-ink/60 mt-2 text-sm">Your entry is confirmed. Keep your reference safe.</p>
+        <div class="mt-6 inline-flex items-center gap-3 rounded-2xl border border-ink/10 bg-white/70 px-5 py-3">
+          <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-ink/40">Reference</span>
+          <span id="refCode" class="font-display text-lg tracking-wide"></span>
+        </div>
+        <div id="successSummary" class="mt-6 text-sm text-ink/60 max-w-sm mx-auto"></div>
+        <button id="againBtn" class="btn-ghost !py-2.5 !px-6 !text-sm mt-8">Register another runner</button>
+      </div>
+
+      <p id="closedNote" class="hidden mt-6 text-center text-sm font-semibold text-clay bg-clay/10 rounded-xl px-4 py-3">
+        Registration for this event has closed. See you next year.
+      </p>
+    </div>
+
+    <p class="text-center text-[11px] text-ink/40 mt-6">POPI Act will be adhered to. Your details are used only for event administration.</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-ink text-cream pt-16 pb-10">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="grid md:grid-cols-3 gap-10">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10">
+            <svg viewBox="0 0 40 40"><path d="M20 2 38 20 20 38 2 20Z" fill="#e9a83c"/><circle cx="20" cy="20" r="5.5" fill="#171210"/></svg>
+          </span>
+          <span class="leading-tight">
+            <span class="block font-display text-[15px]">Xigurhu-Ntsongo</span>
+            <span class="block text-[9px] uppercase tracking-[0.24em] text-cream/40">Foundation Fun Run</span>
+          </span>
+        </div>
+        <p class="mt-5 text-sm text-cream/50 leading-relaxed max-w-xs">Run the sunrise. Support the community. Join an upcoming event.</p>
+      </div>
+
+      <div class="text-sm">
+        <p class="text-[10px] uppercase tracking-[0.24em] font-bold text-gold/80 mb-4">Event</p>
+        <ul class="space-y-2.5 text-cream/60">
+          <li><a class="hover:text-cream transition" href="#run">Distances</a></li>
+          <li><a class="hover:text-cream transition" href="#cause">The cause</a></li>
+          <li><a class="hover:text-cream transition" href="#community">Community</a></li>
+          <li><a class="hover:text-cream transition" href="#register">Register</a></li>
+        </ul>
+      </div>
+
+      <div class="text-sm">
+        <p class="text-[10px] uppercase tracking-[0.24em] font-bold text-gold/80 mb-4">Information</p>
+        <ul class="space-y-2.5 text-cream/60">
+          <li>Upcoming fun runs</li>
+          <li>Event details on each fun run</li>
+          <li>T-shirt: R250.00</li>
+          <li><a href="admin.html" class="hover:text-cream transition underline decoration-cream/20 underline-offset-4">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-cream/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-cream/35">
+      <p>© Xigurhu-Ntsongo Foundation. All rights reserved.</p>
+      <p>POPI Act will be adhered to.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= APP SCRIPT ================= -->
+<script type="module">
+import { db } from './firebase-config.js';
+import { ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------------
+   EVENT CONFIG
+------------------------------------------------------------------ */
+const GOAL        = 500;
+let events = {};
+let registrations = {};
+let selectedEventId = '';
+let slideshowOffset = 0;
+let slideshowTimer = null;
+let activeEventKeys = '';
+let isClosed = true;
+
+/* ------------------------------------------------------------------
+   MOTION LAYER (guarded so a CDN failure never breaks the form)
+------------------------------------------------------------------ */
+let lenis = null;
+
+function initMotion(){
+  if (!window.gsap) return;
+  const gsap = window.gsap;
+
+  if (window.ScrollTrigger){
+    gsap.registerPlugin(window.ScrollTrigger);
+  }
+
+  /* ----- smooth scroll ----- */
+  if (!reduce && window.Lenis){
+    lenis = new Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 1 });
+    if (window.ScrollTrigger){
+      lenis.on('scroll', window.ScrollTrigger.update);
+      gsap.ticker.add(t => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+  }
+
+  /* ----- intro ----- */
+  const intro = $('#intro');
+  if (intro){
+    if (reduce){
+      intro.remove();
+    } else {
+      const tl = gsap.timeline({ onComplete: () => intro.remove() });
+      tl.to('#introBar', { width: '100%', duration: .9, ease: 'power2.inOut' })
+        .to(intro, { yPercent: -100, duration: .9, ease: 'power4.inOut' }, '+=.15');
+    }
+  }
+
+  /* ----- split text ----- */
+  $$('[data-split]').forEach(el => {
+    const mode = el.dataset.split;
+    const text = el.textContent;
+    el.textContent = '';
+    const frag = document.createDocumentFragment();
+    const units = mode === 'chars' ? Array.from(text) : text.split(/(\s+)/);
+    units.forEach(u => {
+      const span = document.createElement('span');
+      span.style.display = 'inline-block';
+      span.style.willChange = 'transform,opacity';
+      if (u === ' ' || u.trim() === '') span.innerHTML = '&nbsp;';
+      else span.textContent = u;
+      frag.appendChild(span);
+    });
+    el.appendChild(frag);
+  });
+
+  if (!reduce){
+    /* ----- hero entrance ----- */
+    const hero = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: .25 });
+    hero.from('.hero-pill', { y: 24, opacity: 0, duration: .7 })
+        .from('.hero-title .split span', { y: 46, opacity: 0, rotate: 3, duration: .95, stagger: .022 }, '-=.45')
+        .from('.hero-sub', { y: 22, opacity: 0, duration: .7 }, '-=.7')
+        .from('.hero-cta > *', { y: 22, opacity: 0, duration: .65, stagger: .1 }, '-=.55')
+        .from('.cd-card', { y: 34, opacity: 0, duration: .75, stagger: .08 }, '-=.55')
+        .from('.hero-ticker', { y: 16, opacity: 0, duration: .6 }, '-=.45')
+        .from('.scroll-cue', { opacity: 0, duration: .6 }, '-=.3');
+
+    /* ----- route draw ----- */
+    const route = $('#routePath');
+    if (route){
+      const len = route.getTotalLength();
+      gsap.set(route, { strokeDasharray: len, strokeDashoffset: len });
+      gsap.to(route, { strokeDashoffset: 0, duration: 2.6, ease: 'power2.inOut', delay: .5 });
+    }
+
+    /* ----- floating shapes ----- */
+    $$('.float').forEach((el, i) => {
+      gsap.to(el, {
+        y: 'random(-18,18)', x: 'random(-12,12)', rotate: 'random(-9,9)',
+        duration: 'random(4.5,7.5)', repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * .25
+      });
+    });
+
+    /* ----- scroll reveals ----- */
+    if (window.ScrollTrigger){
+      $$('[data-reveal]').forEach(section => {
+        const items = section.querySelectorAll('[data-reveal-item]');
+        const targets = items.length ? items : [section];
+        gsap.from(targets, {
+          y: 38, opacity: 0, duration: .95, ease: 'power3.out', stagger: .09,
+          scrollTrigger: { trigger: section, start: 'top 82%', once: true }
+        });
+      });
+
+      /* ----- parallax ----- */
+      $$('[data-parallax]').forEach(el => {
+        gsap.to(el, {
+          yPercent: parseFloat(el.dataset.parallax) || -12, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+      });
+    }
+  }
+
+  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+}
+
+/* ------------------------------------------------------------------
+   HEADER + MOBILE NAV
+------------------------------------------------------------------ */
+const header = $('#siteHeader');
+const menuBtn = $('#menuBtn');
+const mobileNav = $('#mobileNav');
+
+function closeMobileNav(){
+  mobileNav.classList.remove('open');
+  menuBtn.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded', 'false');
+}
+menuBtn.addEventListener('click', () => {
+  const open = mobileNav.classList.toggle('open');
+  menuBtn.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+});
+
+function onScroll(){
+  header.classList.toggle('is-scrolled', window.scrollY > 40);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* ------------------------------------------------------------------
+   ANCHOR LINKS (Lenis-aware)
+------------------------------------------------------------------ */
+$$('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (!id || id.length < 2) return;
+    const target = document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    closeMobileNav();
+    if (lenis) lenis.scrollTo(target, { offset: -78, duration: 1.2 });
+    else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+});
+
+/* ------------------------------------------------------------------
+   COUNTDOWN + EVENT STATUS
+------------------------------------------------------------------ */
+const cdEls = {
+  d: $('#cd-days'), h: $('#cd-hours'), m: $('#cd-minutes'), s: $('#cd-seconds')
+};
+const cdState = { d: '', h: '', m: '', s: '' };
+const countdownWrap = $('#countdownWrap');
+const liveBanner = $('#liveBanner');
+const statusPill = $('#statusPill');
+const eventSelect = $('#eventSelect');
+const kmGroup = $('#kmGroup');
+const form = $('#regForm');
+
+function setCd(key, value){
+  const el = cdEls[key];
+  if (!el) return;
+  const str = String(value).padStart(2, '0');
+  if (cdState[key] === str) return;
+  cdState[key] = str;
+  el.textContent = str;
+  if (window.gsap && !reduce){
+    window.gsap.fromTo(el, { yPercent: 55, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: 'power3.out' });
+  }
+}
+
+function availableEvents(){
+  const now = Date.now();
+  return Object.entries(events)
+    .filter(([, event]) => event && new Date(event.endAt).getTime() >= now)
+    .sort((a, b) => new Date(a[1].startAt).getTime() - new Date(b[1].startAt).getTime());
+}
+
+function formatEventDate(event){
+  const start = new Date(event.startAt);
+  const end = new Date(event.endAt);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+  const dateOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  const startDate = start.toLocaleDateString('en-ZA', dateOptions);
+  const endDate = end.toLocaleDateString('en-ZA', dateOptions);
+  return startDate === endDate ? startDate : `${startDate} – ${endDate}`;
+}
+
+function eventDistances(event){
+  const distances = event && event.distances;
+  return Array.isArray(distances) ? distances : Object.values(distances || {});
+}
+
+function renderEventCards(){
+  const active = availableEvents();
+  const wrap = $('#eventCards');
+  const noEvents = $('#noEventCards');
+  wrap.innerHTML = '';
+  noEvents.classList.toggle('hidden', active.length > 0);
+
+  active.forEach(([id, event]) => {
+    const card = document.createElement('article');
+    card.className = 'run-card';
+    card.setAttribute('data-reveal-item', '');
+    const date = document.createElement('p');
+    date.className = 'text-[10px] uppercase tracking-[0.2em] font-bold text-moss';
+    date.textContent = formatEventDate(event);
+    const title = document.createElement('h3');
+    title.className = 'font-display text-2xl mt-5';
+    title.textContent = event.title || 'Fun run';
+    const details = document.createElement('p');
+    details.className = 'mt-3 text-sm text-ink/60 leading-relaxed';
+    details.textContent = event.description || '';
+    const location = document.createElement('p');
+    location.className = 'mt-3 text-xs font-semibold text-clay';
+    location.textContent = event.location ? `Location · ${event.location}` : '';
+    const distances = document.createElement('p');
+    distances.className = 'mt-2 text-xs text-ink/50';
+    distances.textContent = `Distances · ${eventDistances(event).join(', ')}`;
+    const choose = document.createElement('button');
+    choose.type = 'button';
+    choose.className = 'mt-6 flex items-center gap-2 text-sm font-bold text-clay';
+    choose.innerHTML = '<span>Register for this run</span><span class="card-arrow">→</span>';
+    choose.addEventListener('click', () => {
+      selectEvent(id);
+      $('#register').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+    card.append(date, title, details, location, distances, choose);
+    wrap.appendChild(card);
+  });
+}
+
+function renderEventChoices(){
+  const active = availableEvents();
+  activeEventKeys = active.map(([id]) => id).join('|');
+  const previous = selectedEventId;
+  eventSelect.innerHTML = '';
+  active.forEach(([id, event]) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = `${event.title || 'Fun run'} · ${formatEventDate(event)}`;
+    eventSelect.appendChild(option);
+  });
+  if (active.some(([id]) => id === previous)) selectedEventId = previous;
+  else selectedEventId = active.length ? active[0][0] : '';
+  eventSelect.value = selectedEventId;
+
+  const hasEvents = active.length > 0;
+  const successVisible = !$('#successPanel').classList.contains('hidden');
+  $('#noRegistrationEvents').classList.toggle('hidden', hasEvents);
+  $('#wizardHead').classList.toggle('hidden', !hasEvents);
+  if (!hasEvents){
+    $('#successPanel').classList.add('hidden');
+    form.classList.add('hidden');
+    form.querySelectorAll('input, select, button').forEach(input => { input.disabled = true; });
+  } else {
+    form.classList.toggle('hidden', successVisible);
+    form.querySelectorAll('input, select, button').forEach(input => { input.disabled = false; });
+  }
+  renderDistances();
+  renderEventState();
+  renderLiveCounts();
+  renderRunnerSlideshow(true);
+}
+
+function renderDistances(){
+  const event = events[selectedEventId];
+  kmGroup.innerHTML = '';
+  eventDistances(event).forEach(distance => {
+    const label = document.createElement('label');
+    label.className = 'choice';
+    label.setAttribute('data-choice', '');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'kilometers';
+    input.value = distance;
+    input.className = 'sr-only';
+    const tick = document.createElement('span');
+    tick.className = 'tick';
+    const text = document.createElement('span');
+    text.className = 'font-display text-lg leading-none';
+    text.textContent = distance.toUpperCase();
+    label.append(input, tick, text);
+    kmGroup.appendChild(label);
+  });
+  syncChoices();
+}
+
+function selectEvent(id){
+  if (!events[id]) return;
+  selectedEventId = id;
+  eventSelect.value = id;
+  renderDistances();
+  renderEventState();
+  renderLiveCounts();
+  renderRunnerSlideshow(true);
+}
+
+function renderEventState(){
+  const active = availableEvents();
+  const now = Date.now();
+  const current = active.find(([, event]) => new Date(event.startAt).getTime() <= now) || active[0];
+  $('#noEventsMessage').classList.toggle('hidden', active.length > 0);
+  $('#heroTicker').classList.toggle('hidden', active.length === 0);
+
+  if (!current){
+    statusPill.textContent = 'No fun runs available';
+    countdownWrap.classList.add('hidden');
+    liveBanner.classList.add('hidden');
+    $('#daysToGo').textContent = '—';
+    $('#eventDays').textContent = '—';
+    isClosed = true;
+    return;
+  }
+
+  const [, event] = current;
+  const start = new Date(event.startAt).getTime();
+  const end = new Date(event.endAt).getTime();
+  $('#eventDays').textContent = Math.max(1, Math.ceil((end - start) / 86400000));
+  isClosed = now > end;
+  if (now < start){
+    statusPill.textContent = `Entries open · ${event.title || 'Upcoming fun run'}`;
+    countdownWrap.classList.remove('hidden');
+    liveBanner.classList.add('hidden');
+    const diff = start - now;
+    setCd('d', Math.floor(diff / 86400000));
+    setCd('h', Math.floor(diff / 3600000) % 24);
+    setCd('m', Math.floor(diff / 60000) % 60);
+    setCd('s', Math.floor(diff / 1000) % 60);
+    $('#daysToGo').textContent = Math.ceil(diff / 86400000);
+  } else {
+    statusPill.textContent = `${event.title || 'Fun run'} · happening now`;
+    countdownWrap.classList.add('hidden');
+    liveBanner.classList.remove('hidden');
+    $('#liveBannerText').textContent = `${event.title || 'The run'} is live`;
+    $('#daysToGo').textContent = '0';
+  }
+}
+
+function tick(){
+  const activeKeys = availableEvents().map(([id]) => id).join('|');
+  if (activeKeys !== activeEventKeys) renderEventChoices();
+  else renderEventState();
+}
+setInterval(tick, 1000);
+
+/* ------------------------------------------------------------------
+   LIVE COUNTS
+------------------------------------------------------------------ */
+function tweenNumber(el, value){
+  const start = parseFloat(el.dataset.cur || 0);
+  el.dataset.cur = value;
+  if (!window.gsap || reduce || start === value){
+    el.textContent = value.toLocaleString();
+    return;
+  }
+  const obj = { v: start };
+  window.gsap.to(obj, {
+    v: value, duration: 1.3, ease: 'power2.out',
+    onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString(); }
+  });
+}
+
+function eventRegistrations(){
+  return Object.values(registrations).filter(registration => registration.eventId === selectedEventId);
+}
+
+function renderLiveCounts(){
+  const entries = eventRegistrations();
+  const count = entries.length;
+  const km = entries.reduce((sum, runner) => sum + (parseFloat(runner.kilometers) || 0), 0);
+  $('#heroCount').textContent = count.toLocaleString();
+  $$('[data-count="registered"]').forEach(el => tweenNumber(el, count));
+  $$('[data-count="km"]').forEach(el => tweenNumber(el, km));
+  const pct = Math.min(100, Math.round((count / GOAL) * 100));
+  $('#goalBar').style.width = pct + '%';
+  $('#goalPct').textContent = pct + '%';
+}
+
+function renderRunnerSlideshow(reset){
+  if (reset) slideshowOffset = 0;
+  const runners = eventRegistrations().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  const wrap = $('#runnerSlideshow');
+  const status = $('#runnerSlideStatus');
+  wrap.innerHTML = '';
+  if (!runners.length){
+    status.textContent = 'Be the first to join';
+    const empty = document.createElement('p');
+    empty.className = 'col-span-full text-sm text-cream/45';
+    empty.textContent = 'Runner profiles will appear here after registration.';
+    wrap.appendChild(empty);
+    if (slideshowTimer) clearInterval(slideshowTimer);
+    slideshowTimer = null;
+    return;
+  }
+  const groupCount = Math.ceil(runners.length / 4);
+  const visible = runners.slice(slideshowOffset * 4, slideshowOffset * 4 + 4);
+  status.textContent = `${Math.min(slideshowOffset + 1, groupCount)} / ${groupCount}`;
+  visible.forEach(runner => {
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl border border-cream/10 bg-cream/5 p-3 text-center';
+    const photo = document.createElement('img');
+    photo.className = 'mx-auto h-20 w-20 rounded-full object-cover border border-cream/15';
+    photo.alt = `${runner.name || 'Runner'} profile`;
+    const profilePhoto = typeof runner.profilePhoto === 'string' &&
+      /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(runner.profilePhoto)
+      ? runner.profilePhoto : '';
+    photo.src = profilePhoto || `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#2f5b45"/><text x="50%" y="55%" text-anchor="middle" font-family="sans-serif" font-size="54" fill="#fbf6ec">${(runner.name || '?').trim().slice(0, 1).toUpperCase()}</text></svg>`
+    )}`;
+    const name = document.createElement('p');
+    name.className = 'mt-3 text-sm font-semibold truncate';
+    name.textContent = runner.name || 'Runner';
+    const distance = document.createElement('p');
+    distance.className = 'mt-1 text-[10px] uppercase tracking-[0.14em] text-cream/45';
+    distance.textContent = runner.kilometers || '';
+    card.append(photo, name, distance);
+    wrap.appendChild(card);
+  });
+  if (runners.length > 4 && !slideshowTimer && !reduce){
+    slideshowTimer = setInterval(() => {
+      const currentGroups = Math.ceil(eventRegistrations().length / 4);
+      slideshowOffset = (slideshowOffset + 1) % currentGroups;
+      renderRunnerSlideshow(false);
+    }, 5000);
+  } else if (runners.length <= 4 && slideshowTimer){
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+  }
+}
+
+eventSelect.addEventListener('change', () => selectEvent(eventSelect.value));
+
+onValue(ref(db, 'events'), snapshot => {
+  events = snapshot.val() || {};
+  renderEventCards();
+  renderEventChoices();
+}, err => {
+  console.warn('Events unavailable:', err && err.message);
+  statusPill.textContent = 'Fun runs unavailable';
+});
+
+onValue(ref(db, 'registrations'), snapshot => {
+  registrations = snapshot.val() || {};
+  renderLiveCounts();
+  renderRunnerSlideshow(true);
+}, err => {
+  console.warn('Live counts unavailable:', err && err.message);
+});
+
+/* ------------------------------------------------------------------
+   WIZARD
+------------------------------------------------------------------ */
+const steps = $$('.step');
+const dots = $$('.step-dot');
+const stepFill = $('#stepFill');
+const stepLabel = $('#stepLabel');
+const backBtn = $('#backBtn');
+const nextBtn = $('#nextBtn');
+const submitBtn = $('#submitBtn');
+const formMsg = $('#formMsg');
+
+let step = 1;
+
+function showError(key, message){
+  const el = document.querySelector(`[data-err="${key}"]`);
+  if (!el) return;
+  if (message){ el.textContent = message; el.classList.add('show'); }
+  else { el.textContent = ''; el.classList.remove('show'); }
+}
+function clearErrors(){
+  $$('.err').forEach(el => { el.textContent = ''; el.classList.remove('show'); });
+  $$('.field').forEach(el => el.removeAttribute('aria-invalid'));
+}
+
+function getRadio(name){
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+function syncChoices(){
+  $$('[data-choice]').forEach(label => {
+    const input = label.querySelector('input');
+    label.classList.toggle('is-selected', !!input.checked);
+  });
+}
+
+const sizeWrap = $('#sizeWrap');
+const payBlock = $('#payBlock');
+const popBlock = $('#popBlock');
+const noPayBlock = $('#noPayBlock');
+
+function syncTeeUI(){
+  const need = getRadio('needTshirt');
+  sizeWrap.classList.toggle('hidden', need !== 'Yes');
+  payBlock.classList.toggle('hidden', need !== 'Yes');
+  popBlock.classList.toggle('hidden', need !== 'Yes');
+  noPayBlock.classList.toggle('hidden', need !== 'No');
+}
+
+form.addEventListener('change', e => {
+  if (e.target.name === 'kilometers' || e.target.name === 'needTshirt'){
+    syncChoices();
+    if (e.target.name === 'needTshirt') syncTeeUI();
+  }
+  if (e.target.id === 'pop') handleFile(e.target);
+  if (e.target.id === 'profilePhoto') handleProfilePhoto(e.target);
+  if (e.target.id === 'name' || e.target.id === 'ageGroup' || e.target.id === 'tshirtSize'){
+    if (e.target.value) showError(e.target.id, '');
+  }
+});
+
+function handleFile(input){
+  const drop = $('#popDrop');
+  const label = $('#popLabel');
+  const file = input.files && input.files[0];
+  if (!file){
+    drop.classList.remove('has-file');
+    label.textContent = 'Click to upload your proof of payment';
+    showError('pop', '');
+    return;
+  }
+  if (file.size > 3 * 1024 * 1024){
+    input.value = '';
+    drop.classList.remove('has-file');
+    label.textContent = 'Click to upload your proof of payment';
+    showError('pop', 'File is too large. Maximum size is 3 MB.');
+    return;
+  }
+  drop.classList.add('has-file');
+  label.textContent = file.name + ' · ' + Math.round(file.size / 1024) + ' KB';
+  showError('pop', '');
+}
+
+function handleProfilePhoto(input){
+  const drop = $('#profilePhotoDrop');
+  const label = $('#profilePhotoLabel');
+  const file = input.files && input.files[0];
+  if (!file){
+    drop.classList.remove('has-file');
+    label.textContent = 'Click to upload a profile photo';
+    showError('profilePhoto', '');
+    return;
+  }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)){
+    input.value = '';
+    showError('profilePhoto', 'Please choose a JPG, PNG or WebP image.');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024){
+    input.value = '';
+    drop.classList.remove('has-file');
+    label.textContent = 'Click to upload a profile photo';
+    showError('profilePhoto', 'Photo is too large. Maximum size is 5 MB.');
+    return;
+  }
+  drop.classList.add('has-file');
+  label.textContent = file.name + ' · ' + Math.round(file.size / 1024) + ' KB';
+  showError('profilePhoto', '');
+}
+
+/* ----- validation ----- */
+function validateStep(n){
+  clearErrors();
+  let ok = true;
+
+  if (n === 1){
+    const name = $('#name').value.trim();
+    if (name.length < 3){
+      showError('name', 'Please enter your full name and surname.');
+      $('#name').setAttribute('aria-invalid', 'true');
+      ok = false;
+    }
+    if (!$('#ageGroup').value){
+      showError('ageGroup', 'Please select your age group.');
+      $('#ageGroup').setAttribute('aria-invalid', 'true');
+      ok = false;
+    }
+    const profilePhoto = $('#profilePhoto').files && $('#profilePhoto').files[0];
+    if (profilePhoto && profilePhoto.size > 5 * 1024 * 1024){
+      showError('profilePhoto', 'Photo is too large. Maximum size is 5 MB.');
+      ok = false;
+    }
+  }
+
+  if (n === 2){
+    if (!getRadio('kilometers')){
+      showError('kilometers', 'Please choose a distance.');
+      ok = false;
+    }
+    if (!getRadio('needTshirt')){
+      showError('needTshirt', 'Please tell us if you need a T-shirt.');
+      ok = false;
+    }
+    if (getRadio('needTshirt') === 'Yes' && !$('#tshirtSize').value){
+      showError('tshirtSize', 'Please select a T-shirt size.');
+      $('#tshirtSize').setAttribute('aria-invalid', 'true');
+      ok = false;
+    }
+  }
+
+  if (n === 3 && getRadio('needTshirt') === 'Yes'){
+    const file = $('#pop').files && $('#pop').files[0];
+    if (!file){
+      showError('pop', 'Please upload your proof of payment.');
+      ok = false;
+    } else if (file.size > 3 * 1024 * 1024){
+      showError('pop', 'File is too large. Maximum size is 3 MB.');
+      ok = false;
+    }
+  }
+
+  if (!ok && window.gsap && !reduce){
+    const firstBad = document.querySelector('.err.show');
+    if (firstBad) window.gsap.fromTo(firstBad, { x: -5 }, { x: 0, duration: .45, ease: 'elastic.out(1,0.35)' });
+  }
+
+  return ok;
+}
+
+function buildReview(){
+  const list = $('#reviewList');
+  const rows = [
+    ['Fun run', events[selectedEventId] ? events[selectedEventId].title : '—'],
+    ['Name', $('#name').value.trim() || '—'],
+    ['Age group', $('#ageGroup').value || '—'],
+    ['Distance', getRadio('kilometers') || '—'],
+    ['T-shirt', getRadio('needTshirt') || '—'],
+    ['Size', getRadio('needTshirt') === 'Yes' ? ($('#tshirtSize').value || '—') : '—']
+  ];
+  list.innerHTML = rows.map(([k, v]) =>
+    `<div class="flex items-center justify-between py-2"><dt class="text-ink/45 font-semibold">${k}</dt><dd class="font-semibold text-right">${v}</dd></div>`
+  ).join('');
+}
+
+function setStep(n, animate = true){
+  if (n < 1 || n > 3) return;
+  const prev = step;
+  step = n;
+
+  const apply = () => {
+    steps.forEach(s => s.classList.toggle('active', Number(s.dataset.step) === n));
+    dots.forEach(d => {
+      const i = Number(d.dataset.dot);
+      d.classList.toggle('active', i === n);
+      d.classList.toggle('done', i < n);
+    });
+    stepFill.style.width = ((n - 1) / 2 * 100) + '%';
+    const labels = ['Your details', 'Your run', 'Payment & confirm'];
+    stepLabel.textContent = `Step ${n} of 3 · ${labels[n - 1]}`;
+    backBtn.classList.toggle('hidden', n === 1);
+    nextBtn.classList.toggle('hidden', n === 3);
+    submitBtn.classList.toggle('hidden', n !== 3);
+    if (n === 3) buildReview();
+  };
+
+  if (!animate || !window.gsap || reduce){
+    apply();
+    return;
+  }
+
+  const current = document.querySelector(`.step[data-step="${prev}"]`);
+  const gsap = window.gsap;
+  gsap.to(current, {
+    opacity: 0, y: -10, duration: .22, ease: 'power2.in',
+    onComplete(){
+      apply();
+      gsap.fromTo(document.querySelector(`.step[data-step="${n}"]`),
+        { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out' });
+    }
+  });
+}
+
+nextBtn.addEventListener('click', () => {
+  if (!validateStep(step)) return;
+  setStep(step + 1);
+});
+backBtn.addEventListener('click', () => setStep(step - 1));
+
+/* initial state */
+stepFill.style.width = '0%';
+syncChoices();
+syncTeeUI();
+
+/* ------------------------------------------------------------------
+   SUBMIT
+------------------------------------------------------------------ */
+function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function makeRef(){
+  return 'FR-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+}
+
+function celebrate(){
+  if (reduce || typeof window.confetti !== 'function') return;
+  const colors = ['#e2602b', '#e9a83c', '#b8502c', '#2f5b45', '#fbf6ec'];
+  window.confetti({ particleCount: 120, spread: 78, origin: { y: .6 }, colors });
+  setTimeout(() => window.confetti({ particleCount: 70, angle: 120, spread: 55, origin: { x: 0, y: .7 }, colors }), 160);
+  setTimeout(() => window.confetti({ particleCount: 70, angle: 60, spread: 55, origin: { x: 1, y: .7 }, colors }), 160);
+}
+
+let submitting = false;
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (submitting) return;
+  if (isClosed){
+    formMsg.textContent = 'Registration has closed.';
+    formMsg.className = 'text-center text-sm mt-4 text-clay font-semibold';
+    return;
+  }
+  if (!validateStep(3)) return;
+
+  const needTshirt = getRadio('needTshirt');
+  const payload = {
+    name: $('#name').value.trim(),
+    ageGroup: $('#ageGroup').value,
+    kilometers: getRadio('kilometers'),
+    needTshirt,
+    tshirtSize: needTshirt === 'Yes' ? $('#tshirtSize').value : '',
+    paid: false,
+    timestamp: Date.now(),
+    eventId: selectedEventId,
+    eventName: events[selectedEventId].title || 'Fun run',
+    refCode: makeRef()
+  };
+
+  submitting = true;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = 'Submitting…';
+
+  try {
+    if (needTshirt === 'Yes'){
+      const file = $('#pop').files[0];
+      const base64 = await fileToBase64(file);
+      payload.proofOfPayment = base64;
+      payload.proofFileName = file.name;
+    }
+    const profilePhoto = $('#profilePhoto').files && $('#profilePhoto').files[0];
+    if (profilePhoto) payload.profilePhoto = await fileToBase64(profilePhoto);
+
+    await set(push(ref(db, 'registrations')), payload);
+
+    form.classList.add('hidden');
+    $('#wizardHead').classList.add('hidden');
+    $('#refCode').textContent = payload.refCode;
+    $('#successSummary').innerHTML =
+      `<strong>${payload.name}</strong> · ${payload.kilometers} · Age ${payload.ageGroup}` +
+      (needTshirt === 'Yes' ? ` · T-shirt ${payload.tshirtSize} (R250.00)` : ' · No T-shirt');
+    $('#successPanel').classList.remove('hidden');
+
+    celebrate();
+
+    formMsg.textContent = '';
+  } catch (err) {
+    console.error(err);
+    formMsg.textContent = 'Something went wrong. Please try again.';
+    formMsg.className = 'text-center text-sm mt-4 text-red-600 font-semibold';
+  } finally {
+    submitting = false;
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = 'Complete registration <span class="arrow">→</span>';
+  }
+});
+
+$('#againBtn').addEventListener('click', () => {
+  form.reset();
+  syncChoices();
+  syncTeeUI();
+  handleFile($('#pop'));
+  handleProfilePhoto($('#profilePhoto'));
+  clearErrors();
+  formMsg.textContent = '';
+  $('#successPanel').classList.add('hidden');
+  form.classList.remove('hidden');
+  $('#wizardHead').classList.remove('hidden');
+  step = 1;
+  setStep(1, false);
+});
+
+/* ------------------------------------------------------------------
+   BOOT MOTION
+------------------------------------------------------------------ */
+try { initMotion(); } catch (err) { console.warn('Motion init skipped:', err); }
+window.addEventListener('load', () => {
+  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+});
+</script>
+</body>
+</html>
