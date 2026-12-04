@@ -189,6 +189,33 @@
   .run-card:hover::before{ opacity:1; }
   .run-card .card-arrow{ transition:transform .4s cubic-bezier(.2,.8,.2,1); }
   .run-card:hover .card-arrow{ transform:translateX(6px); }
+  .run-card-event{
+    padding:clamp(1.5rem,4vw,3rem);
+    background:linear-gradient(120deg,#fffdf7 0%,#fbf2df 62%,#f6e2c2 100%);
+    border-color:rgba(184,80,44,.24);
+    box-shadow:0 24px 70px -48px rgba(36,27,22,.55);
+    isolation:isolate;
+    animation:eventCardEnter .7s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .run-card-event::before{
+    z-index:0; opacity:.8;
+    background:radial-gradient(90% 100% at 100% 0%,rgba(233,168,60,.28),transparent 66%);
+  }
+  .run-card-event::after{
+    content:''; position:absolute; z-index:0; width:15rem; height:15rem; top:-7rem; right:-5rem;
+    border:1px solid rgba(184,80,44,.16); border-radius:9999px; pointer-events:none;
+    background:conic-gradient(from 25deg,transparent 0 70%,rgba(233,168,60,.18) 82%,transparent 96%);
+    box-shadow:0 0 0 18px rgba(233,168,60,.035),0 0 0 38px rgba(184,80,44,.025);
+    animation:eventOrbit 36s linear infinite;
+  }
+  .run-card-event > *{ position:relative; z-index:1; }
+  @keyframes eventCardEnter{ from{opacity:0;translate:0 18px} to{opacity:1;translate:0 0} }
+  @keyframes eventOrbit{ to{transform:rotate(360deg)} }
+  .event-payment-panel{
+    border:1px solid rgba(47,91,69,.18); border-radius:1.25rem;
+    background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(240,232,210,.9));
+    box-shadow:0 16px 38px -32px rgba(36,27,22,.45);
+  }
 
   .glass{ background:rgba(255,255,255,.55); backdrop-filter:blur(14px); border:1px solid rgba(36,27,22,.08); }
 
@@ -264,6 +291,7 @@
   @media (prefers-reduced-motion: reduce){
     .marquee-track{ animation:none; }
     .live-dot::after, .scroll-cue span::after, .success-check circle, .success-check path{ animation:none; }
+    .run-card-event, .run-card-event::after{ animation:none; }
     .success-check circle, .success-check path{ stroke-dashoffset:0; }
     *{ scroll-behavior:auto !important; }
   }
@@ -443,7 +471,7 @@
       </p>
     </div>
 
-    <div id="eventCards" class="grid md:grid-cols-3 gap-5 mt-14"></div>
+    <div id="eventCards" class="grid grid-cols-1 gap-7 mt-14"></div>
     <p id="noEventCards" class="hidden mt-10 text-sm text-ink/55">No fun runs available.</p>
   </div>
 </section>
@@ -1012,6 +1040,11 @@ function eventDistances(event){
   return Array.isArray(distances) ? distances : Object.values(distances || {});
 }
 
+function eventBankAccounts(event){
+  const accounts = event && event.bankAccounts;
+  return Array.isArray(accounts) ? accounts : Object.values(accounts || {});
+}
+
 function renderEventCards(){
   const active = availableEvents();
   const wrap = $('#eventCards');
@@ -1019,34 +1052,93 @@ function renderEventCards(){
   wrap.innerHTML = '';
   noEvents.classList.toggle('hidden', active.length > 0);
 
-  active.forEach(([id, event]) => {
+  active.forEach(([id, event], index) => {
     const card = document.createElement('article');
-    card.className = 'run-card';
+    card.className = 'run-card run-card-event';
     card.setAttribute('data-reveal-item', '');
+    card.style.animationDelay = `${Math.min(index * 100, 500)}ms`;
+
+    const layout = document.createElement('div');
+    layout.className = 'grid gap-8 md:grid-cols-[minmax(0,1.65fr)_minmax(260px,.85fr)] items-start';
+    const main = document.createElement('div');
     const date = document.createElement('p');
-    date.className = 'text-[10px] uppercase tracking-[0.2em] font-bold text-moss';
+    date.className = 'inline-flex rounded-full border border-moss/20 bg-moss/10 px-4 py-2 text-[10px] uppercase tracking-[0.2em] font-extrabold text-moss';
     date.textContent = formatEventDate(event);
     const title = document.createElement('h3');
-    title.className = 'font-display text-2xl mt-5';
+    title.className = 'font-display text-3xl sm:text-4xl lg:text-5xl tracking-tight mt-5';
     title.textContent = event.title || 'Fun run';
+    main.append(date, title);
+
     const details = document.createElement('p');
-    details.className = 'mt-3 text-sm text-ink/60 leading-relaxed';
+    details.className = 'mt-5 max-w-3xl text-base text-ink/70 leading-relaxed whitespace-pre-line';
     details.textContent = event.description || '';
+    if (event.description) main.appendChild(details);
+
+    const meta = document.createElement('div');
+    meta.className = 'mt-6 grid sm:grid-cols-2 gap-3';
     const location = document.createElement('p');
-    location.className = 'mt-3 text-xs font-semibold text-clay';
+    location.className = 'rounded-xl border border-ember/10 bg-white/55 px-4 py-3 text-sm font-semibold text-clay';
     location.textContent = event.location ? `Location · ${event.location}` : '';
+    if (event.location) meta.appendChild(location);
+    const organizers = document.createElement('p');
+    organizers.className = 'rounded-xl border border-moss/10 bg-white/55 px-4 py-3 text-sm text-ink/65';
+    organizers.textContent = event.organizers ? `Organiser(s) · ${event.organizers}` : '';
+    if (event.organizers) meta.appendChild(organizers);
+    if (meta.childElementCount) main.appendChild(meta);
+
     const distances = document.createElement('p');
-    distances.className = 'mt-2 text-xs text-ink/50';
+    distances.className = 'mt-5 text-sm font-semibold text-ink/65';
     distances.textContent = `Distances · ${eventDistances(event).join(', ')}`;
+    main.appendChild(distances);
     const choose = document.createElement('button');
     choose.type = 'button';
-    choose.className = 'mt-6 flex items-center gap-2 text-sm font-bold text-clay';
+    choose.className = 'btn-primary mt-8 !py-3 !px-7 !text-sm';
     choose.innerHTML = '<span>Register for this run</span><span class="card-arrow">→</span>';
     choose.addEventListener('click', () => {
       selectEvent(id);
       $('#register').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     });
-    card.append(date, title, details, location, distances, choose);
+
+    const paymentPanel = document.createElement('aside');
+    paymentPanel.className = 'event-payment-panel p-5 sm:p-6';
+    const paymentTitle = document.createElement('h4');
+    paymentTitle.className = 'font-display text-xl text-moss';
+    paymentTitle.textContent = 'Payments & donations';
+    const paymentIntro = document.createElement('p');
+    paymentIntro.className = 'mt-2 text-xs text-ink/55 leading-relaxed';
+    paymentIntro.textContent = 'Use one of these accounts for event payments or donations.';
+    const accountList = document.createElement('div');
+    accountList.className = 'mt-5 space-y-3';
+    const accounts = eventBankAccounts(event).filter(account => account && (
+      account.accountNumber || account.bank || account.accountOwner
+    ));
+    if (accounts.length){
+      accounts.forEach(account => {
+        const accountCard = document.createElement('div');
+        accountCard.className = 'rounded-xl border border-ink/10 bg-white/75 p-4';
+        const bankName = document.createElement('p');
+        bankName.className = 'font-bold text-sm text-ink';
+        bankName.textContent = account.bank || 'Bank';
+        const owner = document.createElement('p');
+        owner.className = 'mt-2 text-xs text-ink/60';
+        owner.textContent = `Account owner · ${account.accountOwner || '—'}`;
+        const number = document.createElement('p');
+        number.className = 'mt-1 text-xs text-ink/60 break-words';
+        number.textContent = `Account number · ${account.accountNumber || '—'}`;
+        accountCard.append(bankName, owner, number);
+        accountList.appendChild(accountCard);
+      });
+    } else {
+      const emptyAccounts = document.createElement('p');
+      emptyAccounts.className = 'rounded-xl border border-ink/10 bg-white/60 p-4 text-xs text-ink/50';
+      emptyAccounts.textContent = 'Banking details will be added soon.';
+      accountList.appendChild(emptyAccounts);
+    }
+
+    paymentPanel.append(paymentTitle, paymentIntro, accountList);
+    main.appendChild(choose);
+    layout.append(main, paymentPanel);
+    card.appendChild(layout);
     wrap.appendChild(card);
   });
 }
