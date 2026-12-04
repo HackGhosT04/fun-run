@@ -216,6 +216,11 @@
     background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(240,232,210,.9));
     box-shadow:0 16px 38px -32px rgba(36,27,22,.45);
   }
+  .event-description.is-collapsed{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:6; overflow:hidden;
+  }
+  .event-details-toggle{ color:var(--clay); font-size:.8rem; font-weight:800; }
+  .event-details-toggle:hover{ text-decoration:underline; text-underline-offset:3px; }
 
   .glass{ background:rgba(255,255,255,.55); backdrop-filter:blur(14px); border:1px solid rgba(36,27,22,.08); }
 
@@ -1070,9 +1075,29 @@ function renderEventCards(){
     main.append(date, title);
 
     const details = document.createElement('p');
-    details.className = 'mt-5 max-w-3xl text-base text-ink/70 leading-relaxed whitespace-pre-line';
+    details.id = `event-description-${index}`;
+    details.className = 'event-description is-collapsed mt-5 max-w-3xl text-base text-ink/70 leading-relaxed whitespace-pre-line';
     details.textContent = event.description || '';
-    if (event.description) main.appendChild(details);
+    if (event.description){
+      main.appendChild(details);
+      if (event.description.length > 260){
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'event-details-toggle mt-2';
+        toggle.textContent = 'Read full details';
+        toggle.setAttribute('aria-controls', details.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', () => {
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          details.classList.toggle('is-collapsed', expanded);
+          toggle.setAttribute('aria-expanded', String(!expanded));
+          toggle.textContent = expanded ? 'Read full details' : 'Show less';
+        });
+        main.appendChild(toggle);
+      } else {
+        details.classList.remove('is-collapsed');
+      }
+    }
 
     const meta = document.createElement('div');
     meta.className = 'mt-6 grid sm:grid-cols-2 gap-3';
